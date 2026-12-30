@@ -1,0 +1,63 @@
+{%- assign section_color = section.settings.color_scheme | default: 'scheme1' -%}
+<section
+  class="relative pt-section pb-section bg-scheme-background text-scheme-text"
+  data-color-scheme="{{ section_color }}"
+>
+  <div class="mx-auto max-w-site px-5 lg:px-10">
+    {% if section.settings.title != blank %}
+      {%- render 'cascade-heading', title: section.settings.title, overlay_heading: false, mobile_text_scale: 2, desktop_text_scale: 7 -%}
+    {% endif %}
+    <style>
+      .collection-row { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+      @media (min-width: 768px) { .collection-row { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; } }
+      .collection-row img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+      .collection-row p { text-align: center; }
+    </style>
+    <div class="collection-row">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign collection = block.settings.collection
+          assign image = block.settings.image | default: collection.image | default: collection.products.first.featured_image
+          assign text = collection.title | default: block.settings.label
+        -%}
+        <div {{ block.shopify_attributes }}>
+          {% render 'image-or-collection-item',
+            image: image,
+            sizes: '(min-width: 768px) 33vw, 100vw',
+            loading: 'lazy',
+            text: text,
+            link: collection.url,
+            text_scheme: section_color,
+            placeholder_key: 'collection-1',
+            overlay_text_size: 'text-heading-standard',
+            text_display: 'under_image'
+          %}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection row",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Color scheme", "default": "scheme1" }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image (optional)" },
+        { "type": "text", "id": "label", "label": "Label (optional)" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [ { "name": "Collection row", "blocks": [ { "type": "collection" }, { "type": "collection" }, { "type": "collection" } ] } ],
+  "disabled_on": { "groups": ["header", "footer", "aside"] }
+}
+{% endschema %}
